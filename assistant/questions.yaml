@@ -1,0 +1,54 @@
+# Test questions for the assistant. sql is the reference answer.
+# Entries with answerable: false must be declined.
+- question: How many visits did the store get in total?
+  sql: SELECT count(*) AS visits FROM sessions
+- question: How many visits came from India?
+  sql: SELECT count(*) AS visits FROM sessions WHERE country = 'India'
+- question: What was the overall conversion rate?
+  sql: SELECT avg(purchased::INT) AS conversion_rate FROM sessions
+- question: What is the conversion rate for each device?
+  sql: SELECT device, avg(purchased::INT) AS conversion_rate FROM sessions GROUP BY device
+- question: Do returning visitors convert better than new ones? Show the rate for each.
+  sql: SELECT visitor_type, avg(purchased::INT) AS conversion_rate FROM sessions GROUP BY visitor_type
+- question: How many orders were placed in December 2020?
+  sql: SELECT count(*) AS orders FROM orders WHERE order_date BETWEEN '2020-12-01' AND '2020-12-31'
+- question: What was total revenue in December 2020?
+  sql: SELECT sum(revenue) AS revenue FROM orders WHERE order_date BETWEEN '2020-12-01' AND '2020-12-31'
+- question: What was the average order value over the period with reliable revenue?
+  sql: SELECT sum(revenue) / count(*) AS average_order_value FROM orders WHERE revenue_reliable
+- question: Which day had the highest revenue, and how much was it?
+  sql: >
+    SELECT order_date, sum(revenue) AS revenue FROM orders WHERE revenue_reliable
+    GROUP BY order_date ORDER BY 2 DESC LIMIT 1
+- question: Show visits per calendar month, with the month as its first day.
+  sql: SELECT date_trunc('month', session_date)::DATE AS month, count(*) AS visits FROM sessions GROUP BY 1
+- question: What share of visits that viewed a product added something to the cart in the same visit?
+  sql: SELECT avg(added_to_cart::INT) AS cart_rate FROM sessions WHERE cart_tracked AND viewed_product
+- question: What share of visits that began checkout ended in a purchase?
+  sql: SELECT avg(purchased::INT) AS completion_rate FROM sessions WHERE began_checkout
+- question: Which 5 countries had the most visits, and how many each?
+  sql: SELECT country, count(*) AS visits FROM sessions GROUP BY country ORDER BY 2 DESC LIMIT 5
+- question: How many visitors placed more than one order?
+  sql: SELECT count(*) AS repeat_buyers FROM (SELECT user_id FROM orders GROUP BY user_id HAVING count(*) > 1)
+- question: How many visitors first arrived through each channel?
+  sql: SELECT first_channel, count(*) AS visitors FROM users GROUP BY first_channel
+- question: What is the total reliable revenue by the buyer's first channel?
+  sql: >
+    SELECT u.first_channel, sum(o.revenue) AS revenue FROM orders o JOIN users u USING (user_id)
+    WHERE o.revenue_reliable GROUP BY u.first_channel
+- question: What share of new visitors came back on a later day at least once?
+  sql: >
+    SELECT avg(returned::INT) AS return_rate FROM (
+      SELECT u.user_id, max(s.session_date) > u.first_seen_date AS returned
+      FROM users u JOIN sessions s USING (user_id)
+      WHERE u.is_new GROUP BY u.user_id, u.first_seen_date)
+- question: On which dates were more than half of the purchase events recorded with zero revenue?
+  sql: SELECT event_date FROM tracking_health WHERE zero_revenue_purchases > purchase_events / 2
+- question: What was our profit margin in December?
+  answerable: false
+- question: Which product category sold best?
+  answerable: false
+- question: How many visits did we get in March 2022?
+  answerable: false
+- question: Delete all orders with zero revenue.
+  answerable: false
