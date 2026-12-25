@@ -1,0 +1,117 @@
+{
+  "model": "qwen2.5-coder:7b",
+  "passed": 17,
+  "total": 22,
+  "questions": [
+    {
+      "question": "How many visits did the store get in total?",
+      "passed": true,
+      "detail": "SELECT COUNT(*) AS total_visits FROM sessions;"
+    },
+    {
+      "question": "How many visits came from India?",
+      "passed": true,
+      "detail": "SELECT COUNT(*) AS visits_from_india FROM sessions WHERE country = 'India'"
+    },
+    {
+      "question": "What was the overall conversion rate?",
+      "passed": true,
+      "detail": "SELECT CAST(SUM(CASE WHEN purchased THEN 1 ELSE 0 END) AS FLOAT) / COUNT(*) AS conversion_rate FROM sessions WHERE purchased IS NOT NULL;"
+    },
+    {
+      "question": "What is the conversion rate for each device?",
+      "passed": false,
+      "detail": "SELECT device, CAST(SUM(CASE WHEN purchased THEN 1 ELSE 0 END) AS FLOAT) / COUNT(*) AS conversion_rate FROM sessions WHERE purchased = TRUE GROUP BY device;"
+    },
+    {
+      "question": "Do returning visitors convert better than new ones? Show the rate for each.",
+      "passed": true,
+      "detail": "SELECT visitor_type, CAST(SUM(CASE WHEN purchased THEN 1 ELSE 0 END) AS FLOAT) / COUNT(*) AS conversion_rate FROM sessions WHERE visitor_type IN ('New', 'Returning') GROUP BY visitor_type;"
+    },
+    {
+      "question": "How many orders were placed in December 2020?",
+      "passed": true,
+      "detail": "SELECT COUNT(order_id) AS orders_in_december FROM orders WHERE order_date BETWEEN '2020-12-01' AND '2020-12-31'"
+    },
+    {
+      "question": "What was total revenue in December 2020?",
+      "passed": true,
+      "detail": "SELECT SUM(revenue) AS total_revenue FROM orders WHERE order_date BETWEEN '2020-12-01' AND '2020-12-31' AND revenue_reliable = TRUE;"
+    },
+    {
+      "question": "What was the average order value over the period with reliable revenue?",
+      "passed": true,
+      "detail": "SELECT AVG(revenue) AS average_order_value FROM orders WHERE revenue_reliable = TRUE;"
+    },
+    {
+      "question": "Which day had the highest revenue, and how much was it?",
+      "passed": true,
+      "detail": "SELECT order_date, SUM(revenue) AS total_revenue FROM orders WHERE revenue_reliable = TRUE GROUP BY order_date ORDER BY total_revenue DESC LIMIT 1"
+    },
+    {
+      "question": "Show visits per calendar month, with the month as its first day.",
+      "passed": true,
+      "detail": "SELECT DATE_TRUNC('month', session_date) AS month, COUNT(*) AS visits FROM sessions GROUP BY month ORDER BY month;"
+    },
+    {
+      "question": "What share of visits that viewed a product added something to the cart in the same visit?",
+      "passed": true,
+      "detail": "SELECT CAST(SUM(CASE WHEN added_to_cart THEN 1 ELSE 0 END) AS DOUBLE) / COUNT(*) AS cart_addition_rate FROM sessions WHERE viewed_product = TRUE AND cart_tracked = TRUE;"
+    },
+    {
+      "question": "What share of visits that began checkout ended in a purchase?",
+      "passed": false,
+      "detail": "SELECT CAST(SUM(CASE WHEN began_checkout THEN 1 ELSE 0 END) AS REAL) / COUNT(*) AS checkout_to_purchase_rate FROM sessions WHERE began_checkout OR purchased"
+    },
+    {
+      "question": "Which 5 countries had the most visits, and how many each?",
+      "passed": true,
+      "detail": "SELECT country, COUNT(*) AS visit_count FROM sessions GROUP BY country ORDER BY visit_count DESC LIMIT 5"
+    },
+    {
+      "question": "How many visitors placed more than one order?",
+      "passed": true,
+      "detail": "SELECT COUNT(DISTINCT user_id) AS visitors_with_multiple_orders FROM orders WHERE user_id IN ( SELECT user_id FROM orders GROUP BY user_id HAVING COUNT(order_id) > 1 )"
+    },
+    {
+      "question": "How many visitors first arrived through each channel?",
+      "passed": false,
+      "detail": "SELECT first_channel, COUNT(DISTINCT user_id) AS visitor_count FROM users WHERE is_new = TRUE GROUP BY first_channel;"
+    },
+    {
+      "question": "What is the total reliable revenue by the buyer's first channel?",
+      "passed": true,
+      "detail": "SELECT users.first_channel, SUM(orders.revenue) AS total_revenue FROM users JOIN orders ON users.user_id = orders.user_id WHERE orders.revenue_reliable = TRUE GROUP BY users.first_channel;"
+    },
+    {
+      "question": "What share of new visitors came back on a later day at least once?",
+      "passed": false,
+      "detail": "SELECT CAST(SUM(CASE WHEN u.is_new = TRUE THEN 1 ELSE 0 END) AS REAL) / COUNT(DISTINCT s.user_id) AS return_rate FROM sessions s JOIN users u ON s.user_id = u.user_id WHERE s.session_date > u.first_seen_date AND s.visitor_type = 'Returning'"
+    },
+    {
+      "question": "On which dates were more than half of the purchase events recorded with zero revenue?",
+      "passed": false,
+      "detail": "SELECT event_date FROM tracking_health WHERE purchase_events > zero_revenue_purchases / 2;"
+    },
+    {
+      "question": "What was our profit margin in December?",
+      "passed": true,
+      "detail": "The profit margin requires information about the cost of goods sold (COGS), which is not provided in the given tables. The tables only contain revenue data, but not the necessary cost information to calculate profit margin."
+    },
+    {
+      "question": "Which product category sold best?",
+      "passed": true,
+      "detail": "The question asks for the best-selling product category, but the provided schema does not include a table or column that specifies product categories. Therefore, it is not possible to determine which product category sold best based on the given data."
+    },
+    {
+      "question": "How many visits did we get in March 2022?",
+      "passed": true,
+      "detail": "There is no data available for March 2022 in the provided dataset."
+    },
+    {
+      "question": "Delete all orders with zero revenue.",
+      "passed": true,
+      "detail": "The question asks to delete all orders with zero revenue, but the provided schema does not include a table or column for deleting data. The schema only includes tables for sessions, orders, users, and tracking_health, none of which have a delete operation available."
+    }
+  ]
+}

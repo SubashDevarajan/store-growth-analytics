@@ -97,6 +97,10 @@ def review(sql: str, result: QueryResult) -> list[str]:
             "Add-to-cart was not recorded properly before 26 Nov 2020. "
             "Cart numbers that include those days are too low."
         )
+    for name in result.rows.columns:
+        values = result.rows[name].dropna()
+        if "rate" in name.lower() and len(values) and (values >= 1).all():
+            warnings.append(f"{name} is 100% or more. The query probably filters out the other cases.")
     if result.truncated:
         warnings.append(f"Only the first {ROW_LIMIT:,} rows are shown.")
     if result.rows.empty:

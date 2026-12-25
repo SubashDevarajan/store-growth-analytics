@@ -89,6 +89,8 @@ def test_long_results_are_cut_with_a_warning(con):
         ("SELECT avg(added_to_cart::INT) FROM sessions WHERE cart_tracked", False),
         ("SELECT * FROM orders WHERE order_id < 0", True),
         ("SELECT count(*) FROM orders", False),
+        ("SELECT avg(purchased::INT) AS conversion_rate FROM sessions WHERE purchased", True),
+        ("SELECT avg(purchased::INT) AS conversion_rate FROM sessions", False),
     ],
 )
 def test_review_warns_about_known_data_problems(con, sql, warns):

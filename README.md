@@ -74,7 +74,7 @@ raw emails  ->  experiment      test analysis
 - **The email test** checks that the split was fair, compares each email with no email (z-test for
   rates, Welch's t-test for spend), confirms the spend result with a bootstrap, and corrects for
   making six comparisons.
-- **68 tests.** Some build the tables from a tiny file with known answers. Others simulate tests with
+- **70 tests.** Some build the tables from a tiny file with known answers. Others simulate tests with
   no real effect and confirm that about 5% of them come out as false alarms.
 
 ## The question assistant
@@ -91,8 +91,11 @@ database produces the numbers. The model is not trusted to be safe or right:
 To use it, install [Ollama](https://ollama.com) and run `ollama pull qwen2.5-coder:7b` once. It is free and nothing
 leaves your laptop. Without it, the page still shows saved examples with their reference SQL.
 
-`make eval` scores the assistant on 22 questions: 18 with a reference answer and 4 it should
-decline. **The score has not been measured yet**, so no accuracy is claimed here.
+`make eval` scores the assistant on 22 questions. **It got 17 right**: 13 of the 18 with a reference answer,
+and it declined all 4 that the data cannot answer. All five mistakes were queries that ran without an error
+but measured the wrong thing, such as working out a conversion rate from buying visits only. That is why the
+page always shows the SQL, and why it now warns about any rate of 100% or more.
+Every answer is in `assistant/eval_results.json`.
 
 ## Limits
 
